@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group 4 – Cross-Over Experiment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ee;
+    --surface: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e0dbd4;
+    --blue: #1a56db;
+    --green: #1a7a45;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 48px 40px;
+    max-width: 620px;
+    width: 100%;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+  }
+  p {
+    color: var(--muted);
+    font-size: 0.97rem;
+    line-height: 1.65;
+    margin-bottom: 16px;
+  }
+  p:last-of-type { margin-bottom: 0; }
+
+  .consent-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-start {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 14px 36px;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-start:hover { opacity: 0.82; }
+
+  /* ── PERIOD BADGE ── */
+  .period-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f0f0ec;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 20px;
+  }
+  .period-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+
+  /* ── TASK SCREEN ── */
+  .task-header {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .fake-page {
+    background: #fafaf8;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 32px;
+    width: 100%;
+  }
+
+  .fake-page-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fake-logo {
+    width: 28px; height: 28px;
+    background: var(--text);
+    border-radius: 6px;
+  }
+  .fake-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+  }
+  .fake-nav {
+    margin-left: auto;
+    display: flex;
+    gap: 20px;
+  }
+  .fake-nav span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .fake-hero-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .fake-hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .fake-hero-body {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .cta-btn {
+    padding: 14px 32px;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+    display: inline-block;
+  }
+  .cta-btn:hover  { filter: brightness(1.1); }
+  .cta-btn:active { transform: scale(0.97); }
+
+  /* ── LIKERT ── */
+  .likert-question {
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .likert-scale {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .likert-scale input[type="radio"] { display: none; }
+  .likert-scale label {
+    flex: 1;
+    min-width: 36px;
+    text-align: center;
+    padding: 10px 4px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .likert-scale input[type="radio"]:checked + label {
+    border-color: var(--text);
+    background: var(--text);
+    color: #fff;
+  }
+  .likert-scale label:hover { border-color: var(--text); color: var(--text); }
+  .likert-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .btn-submit {
+    padding: 13px 32px;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    width: 100%;
+  }
+  .btn-submit:hover { opacity: 0.82; }
+  .btn-submit:disabled { opacity: 0.35; cursor: default; }
+
+  /* ── BREAK SCREEN ── */
+  .break-icon { font-size: 2rem; margin-bottom: 16px; }
+  .countdown {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    color: var(--text);
+    margin: 12px 0 4px;
+  }
+  .countdown-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* ── THANK YOU ── */
+  .thanks-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .data-pill {
+    display: inline-block;
+    background: #f0f0ec;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 4px;
+  }
+  .pills { margin-top: 16px; margin-bottom: 4px; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 0.85rem;
+  }
+  .data-table th {
+    background: #f0f0ec;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .data-table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    color: var(--text);
+  }
+  .data-table tr:nth-child(even) td { background: #fafaf8; }
+
+  /* ── PROGRESS BAR ── */
+  .progress {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--text);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── STEP INDICATOR ── */
+  .step-indicator {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-dot.active { background: var(--text); }
+  .step-dot.done   { background: #aaa; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — CONSENT
+══════════════════════════════════════════ -->
+<div id="screen-consent" class="screen active">
+  <div class="card">
+    <h1>Cross-Over Experiment<br>Button Color Study</h1>
+    <p style="margin-top:12px;">
+      You are invited to participate in a short usability experiment conducted by
+      <strong>Group 4</strong> for the course <em>Evaluation of Interactive Systems</em>.
+    </p>
+    <p>
+      The task takes <strong>less than 4 minutes</strong>. You will be shown a
+      webpage mockup <strong>twice</strong> — each time with a different button colour —
+      and asked to complete a simple interaction. A short rest separates the two trials.
+    </p>
+    <p>
+      Participation is entirely voluntary. No personal data is collected. You may
+      stop at any time. By clicking <em>Start</em> you confirm you have read this
+      information and consent to participate.
+    </p>
+    <div class="consent-meta">
+      <strong>Principal investigators:</strong> Group 4 &nbsp;·&nbsp;
+      <strong>Institution:</strong> University course project &nbsp;·&nbsp;
+      <strong>Data:</strong> Anonymous click timing &amp; ratings only
+    </div>
+    <button class="btn-start" onclick="startExperiment()">Start the experiment →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — TASK PERIOD 1
+══════════════════════════════════════════ -->
+<div id="screen-task-1" class="screen">
+  <div class="card">
+    <div class="progress"><div class="progress-fill" style="width:20%"></div></div>
+    <div class="period-badge"><span class="period-dot"></span>Period 1 of 2</div>
+    <div class="task-header">Task</div>
+    <h2>Find and click the sign-up button as quickly as possible.</h2>
+    <p>Below is a webpage. Your only task is to locate and click the prominent
+       action button. There is no right or wrong answer — just act naturally.</p>
+
+    <div class="fake-page">
+      <div class="fake-page-header">
+        <div class="fake-logo"></div>
+        <span class="fake-brand">Luminary</span>
+        <div class="fake-nav">
+          <span>Features</span><span>Pricing</span><span>About</span>
+        </div>
+      </div>
+      <div class="fake-hero-label">New in 2025</div>
+      <div class="fake-hero-title">The smarter way to<br>manage your projects</div>
+      <div class="fake-hero-body">
+        Luminary brings your team, tasks, and timelines into one clean workspace.
+        Trusted by over 12,000 teams worldwide. No credit card required.
+      </div>
+      <button id="cta-btn-1" class="cta-btn" onclick="handleCtaClick(1)">Sign Up Free</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — LIKERT PERIOD 1
+══════════════════════════════════════════ -->
+<div id="screen-likert-1" class="screen">
+  <div class="card">
+    <div class="progress"><div class="progress-fill" style="width:40%"></div></div>
+    <div class="period-badge"><span class="period-dot"></span>Period 1 of 2</div>
+    <div class="task-header">One quick question</div>
+    <div class="likert-question">
+      "How visually prominent did you find the sign-up button?"
+    </div>
+    <div class="likert-scale" id="likert-scale-1">
+      <input type="radio" name="likert1" id="l1_1" value="1"><label for="l1_1">1</label>
+      <input type="radio" name="likert1" id="l1_2" value="2"><label for="l1_2">2</label>
+      <input type="radio" name="likert1" id="l1_3" value="3"><label for="l1_3">3</label>
+      <input type="radio" name="likert1" id="l1_4" value="4"><label for="l1_4">4</label>
+      <input type="radio" name="likert1" id="l1_5" value="5"><label for="l1_5">5</label>
+      <input type="radio" name="likert1" id="l1_6" value="6"><label for="l1_6">6</label>
+      <input type="radio" name="likert1" id="l1_7" value="7"><label for="l1_7">7</label>
+    </div>
+    <div class="likert-ends">
+      <span>Not at all prominent</span>
+      <span>Extremely prominent</span>
+    </div>
+    <button class="btn-submit" id="btn-submit-1" onclick="submitLikert1()" disabled>
+      Continue to Period 2 →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 — BREAK
+══════════════════════════════════════════ -->
+<div id="screen-break" class="screen">
+  <div class="card" style="text-align:center;">
+    <div class="progress"><div class="progress-fill" style="width:50%"></div></div>
+    <div class="break-icon">☕</div>
+    <h2>Short break</h2>
+    <p>You have completed Period 1. Please rest for a few seconds before the second task.</p>
+    <div class="countdown" id="countdown-num">10</div>
+    <div class="countdown-label">seconds remaining</div>
+    <button class="btn-start" id="btn-continue-break" onclick="startPeriod2()" disabled style="margin-top:8px;">
+      Continue to Period 2 →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 5 — TASK PERIOD 2
+══════════════════════════════════════════ -->
+<div id="screen-task-2" class="screen">
+  <div class="card">
+    <div class="progress"><div class="progress-fill" style="width:65%"></div></div>
+    <div class="period-badge"><span class="period-dot"></span>Period 2 of 2</div>
+    <div class="task-header">Task</div>
+    <h2>Find and click the sign-up button as quickly as possible.</h2>
+    <p>Same task as before. Locate and click the prominent action button as fast as
+       you naturally would.</p>
+
+    <div class="fake-page">
+      <div class="fake-page-header">
+        <div class="fake-logo"></div>
+        <span class="fake-brand">Luminary</span>
+        <div class="fake-nav">
+          <span>Features</span><span>Pricing</span><span>About</span>
+        </div>
+      </div>
+      <div class="fake-hero-label">New in 2025</div>
+      <div class="fake-hero-title">The smarter way to<br>manage your projects</div>
+      <div class="fake-hero-body">
+        Luminary brings your team, tasks, and timelines into one clean workspace.
+        Trusted by over 12,000 teams worldwide. No credit card required.
+      </div>
+      <button id="cta-btn-2" class="cta-btn" onclick="handleCtaClick(2)">Sign Up Free</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 6 — LIKERT PERIOD 2
+══════════════════════════════════════════ -->
+<div id="screen-likert-2" class="screen">
+  <div class="card">
+    <div class="progress"><div class="progress-fill" style="width:85%"></div></div>
+    <div class="period-badge"><span class="period-dot"></span>Period 2 of 2</div>
+    <div class="task-header">One last question</div>
+    <div class="likert-question">
+      "How visually prominent did you find the sign-up button?"
+    </div>
+    <div class="likert-scale" id="likert-scale-2">
+      <input type="radio" name="likert2" id="l2_1" value="1"><label for="l2_1">1</label>
+      <input type="radio" name="likert2" id="l2_2" value="2"><label for="l2_2">2</label>
+      <input type="radio" name="likert2" id="l2_3" value="3"><label for="l2_3">3</label>
+      <input type="radio" name="likert2" id="l2_4" value="4"><label for="l2_4">4</label>
+      <input type="radio" name="likert2" id="l2_5" value="5"><label for="l2_5">5</label>
+      <input type="radio" name="likert2" id="l2_6" value="6"><label for="l2_6">6</label>
+      <input type="radio" name="likert2" id="l2_7" value="7"><label for="l2_7">7</label>
+    </div>
+    <div class="likert-ends">
+      <span>Not at all prominent</span>
+      <span>Extremely prominent</span>
+    </div>
+    <button class="btn-submit" id="btn-submit-2" onclick="submitData()" disabled>Submit</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 7 — THANK YOU
+══════════════════════════════════════════ -->
+<div id="screen-thanks" class="screen">
+  <div class="card" style="text-align:center;">
+    <div class="progress"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="thanks-icon">✓</div>
+    <h2>Thank you!</h2>
+    <p>Your response has been recorded. You have completed the experiment.</p>
+    <p style="margin-top:8px;">This study is part of a course project on
+    <em>Evaluation of Interactive Systems</em> at Group 4.</p>
+    <table class="data-table" id="debug-table">
+      <thead>
+        <tr>
+          <th>Variable</th><th>Period 1</th><th>Period 2</th>
+        </tr>
+      </thead>
+      <tbody id="debug-tbody"></tbody>
+    </table>
+    <p style="font-size:0.78rem;margin-top:16px;color:#aaa;">You may close this tab.</p>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  CROSS-OVER EXPERIMENT LOGIC
+// ══════════════════════════════════════════
+
+const COLORS = {
+  A: { hex: '#1a56db', name: 'Blue'  },
+  B: { hex: '#1a7a45', name: 'Green' }
+};
+
+// ── GROUPS define the sequence of treatments:
+//    G1: Period1=Blue,  Period2=Green
+//    G2: Period1=Green, Period2=Blue
+const GROUPS = {
+  G1: { p1: 'A', p2: 'B' },
+  G2: { p1: 'B', p2: 'A' }
+};
+
+// ══════════════════════════════════════════
+//  *** GOOGLE FORMS CONFIG ***
+//  Replace the empty strings below after
+//  creating your Google Form.
+//
+//  Steps:
+//  1. Create a Google Form with 7 short-answer fields:
+//     group | color_p1 | time_ms_p1 | likert_p1 |
+//     color_p2 | time_ms_p2 | likert_p2
+//  2. Prefill the form once, copy the URL from the
+//     address bar, and extract the entry IDs (entry.XXXXXXXXX)
+//  3. Paste the form action URL in GFORM_URL
+//  4. Paste the entry IDs below
+// ══════════════════════════════════════════
+const GFORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdOoXV5_-aIC-bL--5oWUBZGj-MydwzIsu1Z04tDQ6X6-uR3w/formResponse';
+const ENTRY_GROUP     = 'entry.1255378964';
+const ENTRY_COLOR_P1  = 'entry.958157050';
+const ENTRY_TIME_P1   = 'entry.457192214';
+const ENTRY_LIKERT_P1 = 'entry.2062498739';
+const ENTRY_COLOR_P2  = 'entry.139062954';
+const ENTRY_TIME_P2   = 'entry.350927854';
+const ENTRY_LIKERT_P2 = 'entry.1617870871';
+
+// ── State
+let group      = null;   // 'G1' or 'G2'
+let startTime  = null;
+let data = {
+  group      : null,
+  color_p1   : null,  time_p1   : null,  likert_p1 : null,
+  color_p2   : null,  time_p2   : null,  likert_p2 : null,
+};
+
+// ── 1. Randomise group and start
+function startExperiment() {
+  group = Math.random() < 0.5 ? 'G1' : 'G2';
+  data.group = group;
+
+  // Apply Period 1 button colour
+  const color1 = GROUPS[group].p1;
+  document.getElementById('cta-btn-1').style.backgroundColor = COLORS[color1].hex;
+  data.color_p1 = COLORS[color1].name;
+
+  showScreen('screen-task-1');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { startTime = performance.now(); });
+  });
+}
+
+// ── 2. CTA click handler for either period
+function handleCtaClick(period) {
+  if (!startTime) return;
+  const reactionMs = Math.round(performance.now() - startTime);
+  startTime = null;   // reset for next period
+
+  const btnId = `cta-btn-${period}`;
+  const btn = document.getElementById(btnId);
+  btn.textContent = '✓ Clicked!';
+  btn.disabled = true;
+
+  if (period === 1) {
+    data.time_p1 = reactionMs;
+    setTimeout(() => showScreen('screen-likert-1'), 600);
+  } else {
+    data.time_p2 = reactionMs;
+    setTimeout(() => showScreen('screen-likert-2'), 600);
+  }
+}
+
+// ── 3. Enable submit buttons when Likert is chosen
+document.querySelectorAll('input[name="likert1"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('btn-submit-1').disabled = false;
+  });
+});
+document.querySelectorAll('input[name="likert2"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('btn-submit-2').disabled = false;
+  });
+});
+
+// ── 4. Save Likert 1 and start break countdown
+function submitLikert1() {
+  data.likert_p1 = document.querySelector('input[name="likert1"]:checked')?.value ?? '';
+  showScreen('screen-break');
+  startCountdown();
+}
+
+// ── 5. Countdown timer on break screen
+function startCountdown() {
+  let remaining = 10;
+  const numEl  = document.getElementById('countdown-num');
+  const btnEl  = document.getElementById('btn-continue-break');
+
+  const tick = () => {
+    numEl.textContent = remaining;
+    if (remaining <= 0) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'Continue to Period 2 →';
+      numEl.textContent = '0';
+      return;
+    }
+    remaining--;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+// ── 6. Set up Period 2 button and start timer
+function startPeriod2() {
+  const color2 = GROUPS[group].p2;
+  document.getElementById('cta-btn-2').style.backgroundColor = COLORS[color2].hex;
+  data.color_p2 = COLORS[color2].name;
+
+  showScreen('screen-task-2');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { startTime = performance.now(); });
+  });
+}
+
+// ── 7. Final submit — save Likert 2, send data, show thanks
+function submitData() {
+  data.likert_p2 = document.querySelector('input[name="likert2"]:checked')?.value ?? '';
+
+  // Log to console (always useful for debugging)
+  console.table({
+    group     : data.group,
+    color_p1  : data.color_p1,  time_ms_p1 : data.time_p1,  likert_p1 : data.likert_p1,
+    color_p2  : data.color_p2,  time_ms_p2 : data.time_p2,  likert_p2 : data.likert_p2,
+    timestamp : new Date().toISOString()
+  });
+
+  // Send to Google Forms (fire-and-forget pixel trick)
+  if (GFORM_URL) {
+    const img = new Image();
+    const qs  = new URLSearchParams({
+      [ENTRY_GROUP]     : data.group,
+      [ENTRY_COLOR_P1]  : data.color_p1,
+      [ENTRY_TIME_P1]   : data.time_p1,
+      [ENTRY_LIKERT_P1] : data.likert_p1,
+      [ENTRY_COLOR_P2]  : data.color_p2,
+      [ENTRY_TIME_P2]   : data.time_p2,
+      [ENTRY_LIKERT_P2] : data.likert_p2,
+    });
+    img.src = `${GFORM_URL}?${qs.toString()}`;
+  }
+
+  // Populate debug table on thank-you screen
+  const tbody = document.getElementById('debug-tbody');
+  const rows = [
+    ['Group',         data.group,     data.group],
+    ['Button color',  data.color_p1,  data.color_p2],
+    ['Reaction time', `${data.time_p1} ms`, `${data.time_p2} ms`],
+    ['Salience',      `${data.likert_p1} / 7`, `${data.likert_p2} / 7`],
+  ];
+  tbody.innerHTML = rows.map(([label, v1, v2]) =>
+    `<tr><td><strong>${label}</strong></td><td>${v1}</td><td>${v2}</td></tr>`
+  ).join('');
+
+  showScreen('screen-thanks');
+}
+
+// ── Helpers
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
